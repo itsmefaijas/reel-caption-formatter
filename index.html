@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reel Caption Formatter — clean captions and hashtags for Instagram and TikTok</title>
+<meta name="description" content="Write a reel caption, keep your line breaks, add saved hashtag sets, check character and hashtag limits for Instagram, TikTok, YouTube Shorts, Facebook, X and LinkedIn, and copy. Works with Malayalam and Arabic.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>Reel Caption Formatter</h1><p>Clean captions, saved hashtag sets, limit checks</p></header>
+<main>
+<section class="card">
+  <label class="field">Caption<textarea id="body" rows="8">3 checks before a long drive 🚗
+
+1. Tyre pressure (see the sticker in the door)
+2. Coolant, only when the engine is cold
+3. Wipers and washer fluid
+
+Save this for your next road trip! #carcare</textarea></label>
+  <label class="field">Call to action (optional)<input id="cta" value="Follow @yourbusiness for more"></label>
+  <label class="field">Hashtags (comma or space separated)<textarea id="tags" rows="2">#oman, #muscat, #sohar, #cartips</textarea></label>
+  <div class="row"><label class="field">Save these tags as a set<input id="setName" placeholder="e.g. Car tips Oman"></label><button id="saveSet" type="button">Save set</button></div>
+  <div class="sets" id="sets"></div>
+  <div class="row">
+    <label class="field">Platform<select id="platform"></select></label>
+    <label class="field"><span><input id="extract" type="checkbox" checked> Move hashtags from the text to the end</span></label>
+    <label class="field"><span><input id="comment" type="checkbox"> Put hashtags in the first comment</span></label>
+    <label class="field"><span><input id="dots" type="checkbox"> Dots before hashtags</span></label>
+    <label class="field"><span><input id="blank" type="checkbox"> Keep empty lines (invisible character)</span></label>
+  </div>
+  <div class="row"><label class="field">Style selected text<select id="style"><option value="">Choose…</option><option value="bold">𝐁𝐨𝐥𝐝</option><option value="boldsans">𝗕𝗼𝗹𝗱 𝘀𝗮𝗻𝘀</option><option value="italic">𝐼𝑡𝑎𝑙𝑖𝑐</option></select></label><p class="note">Fancy letters look good but screen readers may read them badly. Use them for a word or two only.</p></div>
+</section>
+<section class="card">
+  <h2>Result</h2>
+  <p id="checks" aria-live="polite"></p>
+  <textarea id="out" rows="10" readonly></textarea>
+  <div class="row"><button class="primary" id="copy" type="button">Copy caption</button><button id="copyComment" type="button" hidden>Copy first comment</button></div>
+  <h3>Preview before "more"</h3>
+  <div class="phone"><div class="who">your_account</div><pre id="fold"></pre></div>
+</section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/reel-caption-formatter">Source on GitHub</a> · MIT</footer>
+<script src="caption.js"></script><script src="app.js"></script>
+</body></html>
