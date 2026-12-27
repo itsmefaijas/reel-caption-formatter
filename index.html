@@ -16,6 +16,11 @@
 <header class="top"><h1>Reel Caption Formatter</h1><p>Clean captions, saved hashtag sets, limit checks</p></header>
 <main>
 <section class="card">
+  <div class="row">
+    <label class="field">Start from a template<select id="tpl"><option value="">Choose…</option></select></label>
+    <label class="field">My drafts<select id="drafts"><option value="">Open a saved draft…</option></select></label>
+  </div>
+  <div class="emoji" id="emoji" aria-label="Insert emoji"></div>
   <label class="field">Caption<textarea id="body" rows="8">3 checks before a long drive 🚗
 
 1. Tyre pressure (see the sticker in the door)
@@ -34,13 +39,18 @@ Save this for your next road trip! #carcare</textarea></label>
     <label class="field"><span><input id="dots" type="checkbox"> Dots before hashtags</span></label>
     <label class="field"><span><input id="blank" type="checkbox"> Keep empty lines (invisible character)</span></label>
   </div>
+  <div class="row"><button type="button" id="keycap">Numbers to 1️⃣ 2️⃣ 3️⃣</button><button type="button" id="plain">Fancy letters back to plain</button><button type="button" id="saveDraft">Save as draft</button><button type="button" id="delDraft" hidden>Delete this draft</button></div>
   <div class="row"><label class="field">Style selected text<select id="style"><option value="">Choose…</option><option value="bold">𝐁𝐨𝐥𝐝</option><option value="boldsans">𝗕𝗼𝗹𝗱 𝘀𝗮𝗻𝘀</option><option value="italic">𝐼𝑡𝑎𝑙𝑖𝑐</option></select></label><p class="note">Fancy letters look good but screen readers may read them badly. Use them for a word or two only.</p></div>
 </section>
 <section class="card">
   <h2>Result</h2>
   <p id="checks" aria-live="polite"></p>
+  <div class="hook"><div class="hookbar"><i id="hookFill"></i></div><b id="hookScore"></b><ul id="hookTips"></ul></div>
+  <p class="note warn" id="generic" hidden></p>
   <textarea id="out" rows="10" readonly></textarea>
   <div class="row"><button class="primary" id="copy" type="button">Copy caption</button><button id="copyComment" type="button" hidden>Copy first comment</button></div>
+  <h3>Every platform at once</h3>
+  <div class="allp" id="allp"></div>
   <h3>Preview before "more"</h3>
   <div class="phone"><div class="who">your_account</div><pre id="fold"></pre></div>
 </section>

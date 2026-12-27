@@ -99,3 +99,11 @@ textarea{width:100%;font-size:1rem;line-height:1.5}
 .phone .tag{color:#00376b}
 .bad{color:#e74c3c}.good{color:#27ae60}
 .sets{display:flex;flex-wrap:wrap;gap:.3rem}.sets button{font-size:.85rem}
+
+/* v3 features */
+.emoji{display:flex;flex-wrap:wrap;gap:.25rem;margin:.3rem 0 .6rem}.emoji button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:.25rem .45rem;font-size:1.05rem;cursor:pointer}
+.hook{border:1px solid var(--line);border-radius:var(--r-sm);padding:.7rem .9rem;margin:.6rem 0}.hookbar{height:.5rem;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:.4rem}.hookbar i{display:block;height:100%;border-radius:999px}
+.hookbar i.good{background:var(--ok)}.hookbar i.mid{background:#d97706}.hookbar i.bad{background:var(--err)}.hook ul{margin:.3rem 0 0;padding-inline-start:1.2rem;color:var(--muted);font-size:.9rem}
+.warn{color:#b45309}
+.allp{display:grid;gap:.35rem;margin:.4rem 0 1rem}.pl{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;border:1px solid var(--line);border-radius:var(--r-sm);padding:.45rem .7rem}.pl.ok span{color:var(--ok)}.pl.no span{color:var(--err)}
+.pl button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:.3rem .7rem;cursor:pointer;font:inherit}

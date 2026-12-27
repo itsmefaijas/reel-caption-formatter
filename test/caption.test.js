@@ -26,3 +26,29 @@ test('checks, fold, styled', () => {
   assert.ok(C.fold('a'.repeat(200), 'instagram').endsWith('… more'));
   assert.equal(C.styled('Ab1', 'bold'), '𝐀𝐛𝟏'); assert.equal(C.styled('hi', 'italic'), 'ℎ𝑖');
 });
+
+test('unstyle and keycaps', () => {
+  assert.equal(C.unstyle(C.styled('Hello World 2027', 'bold')), 'Hello World 2027');
+  assert.equal(C.unstyle(C.styled('hi there', 'italic')), 'hi there');
+  assert.equal(C.unstyle(C.styled('Sans 9', 'boldsans')), 'Sans 9');
+  assert.equal(C.keycaps('1. Tyres\n2) Oil\n10. Wipers\nnot 3. this'), '1️⃣ Tyres\n2️⃣ Oil\n🔟 Wipers\nnot 3. this');
+});
+
+test('hook score and generic tags', () => {
+  const good = C.hook('3 checks you must do before a long drive? 🚗\nmore');
+  assert.ok(good.score >= 85, String(good.score)); assert.equal(good.tips.length, 0);
+  const weak = C.hook('Today I went to the garage and the mechanic told me a lot of things about my car #cars');
+  assert.ok(weak.score < 40); assert.ok(weak.tips.some(t => /60 characters/.test(t))); assert.ok(weak.tips.some(t => /hashtags out/.test(t)));
+  assert.deepEqual(C.genericTags(['#Oman', '#FYP', '#love', '#sohar']), ['#FYP', '#love']);
+});
+
+test('variants for every platform', () => {
+  const body = '3 checks before a long drive 🚗\n\n1. Tyre pressure\n2. Coolant\n3. Wipers\n\nSave this! ' + 'More words to make this long. '.repeat(12);
+  const v = C.variants({ body, tags: Array.from({ length: 35 }, (_, i) => 'tag' + i), extractTags: true, cta: 'Follow for more' });
+  assert.deepEqual(Object.keys(v), Object.keys(C.PLATFORMS));
+  assert.ok(v.instagram.check.ok, v.instagram.check.issues.join()); assert.equal(v.instagram.check.tags, 30);
+  assert.ok(v.youtube.check.ok); assert.ok(C.count(v.youtube.caption) <= 100); assert.match(v.youtube.caption, /^3 checks before a long drive 🚗 #tag0 #tag1 #tag2$/);
+  assert.ok(v.x.check.ok, v.x.check.issues.join()); assert.ok(v.x.caption.includes('…'));
+  assert.equal(C.shorten('hello world again', 12), 'hello world…');
+  assert.ok(C.TEMPLATES.tips.body.includes('👇'));
+});

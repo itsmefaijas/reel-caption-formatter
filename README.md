@@ -11,7 +11,12 @@ Write a caption once and get it ready to paste: tidy line breaks, your saved has
 - Saved hashtag sets (stored in your browser)
 - Limits for Instagram (2,200 characters, 30 hashtags), TikTok, YouTube Shorts title, Facebook, X and LinkedIn
 - Preview of what shows before "… more"
-- Bold, bold sans and italic letters for a heading word (with an accessibility note)
+- Bold, bold sans and italic letters for a heading word (with an accessibility note), and a button to turn them back into plain letters
+- Opening-line check with a score and tips (length, a number, a question, speaking to "you", no hashtags)
+- Every platform at once: Instagram, TikTok, Facebook and LinkedIn in full, a short YouTube Shorts title and a trimmed X post, each with its own copy button
+- Warns about very generic hashtags (#fyp, #love) that rarely help a small account
+- Templates for tips lists, stories, offers and questions; an emoji bar; numbers to 1️⃣ 2️⃣ 3️⃣
+- Saved drafts on your device
 
 ## Use the library
 

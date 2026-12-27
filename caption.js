@@ -65,5 +65,53 @@
       return ch;
     }).join('');
   }
-  return { PLATFORMS: PLATFORMS, BLANK: BLANK, graphemes: graphemes, count: count, hashtags: hashtags, mentions: mentions, uniqueTags: uniqueTags, parseTags: parseTags, clean: clean, build: build, check: check, fold: fold, styled: styled };
+  /** Turn the fancy bold/italic letters back into plain text (better for screen readers and search). */
+  function unstyle(s) {
+    return Array.from(String(s || '')).map(function (ch) {
+      if (ch === '\u210E') return 'h';
+      var c = ch.codePointAt(0);
+      if (c >= 0x1D400 && c <= 0x1D6A3) { var k = (c - 0x1D400) % 52; return String.fromCharCode(k < 26 ? 65 + k : 97 + k - 26); }
+      if (c >= 0x1D7CE && c <= 0x1D7FF) return String.fromCharCode(48 + (c - 0x1D7CE) % 10);
+      return ch;
+    }).join('');
+  }
+  var KEYCAP = ['0️⃣', '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+  /** "1. Step" at the start of a line becomes "1️⃣ Step" (up to 10). */
+  function keycaps(s) { return String(s || '').replace(/^(\s*)(10|[0-9])[.)]\s+/gm, function (m, sp, n) { return sp + KEYCAP[+n] + ' '; }); }
+  var GENERIC = ['#love', '#instagood', '#photooftheday', '#fashion', '#beautiful', '#happy', '#cute', '#tbt', '#like4like', '#followme', '#picoftheday', '#follow', '#me', '#selfie', '#summer', '#art', '#instadaily', '#friends', '#repost', '#nature', '#fyp', '#foryou', '#foryoupage', '#viral', '#explore', '#explorepage', '#trending', '#reels', '#reelsinstagram', '#instareels', '#f4f', '#l4l'];
+  /** Tags so common that they rarely help a small account be found. */
+  function genericTags(tags) { return (tags || []).filter(function (t) { return GENERIC.indexOf(String(t).toLowerCase()) >= 0; }); }
+  /** Quick check of the opening line, the part people see before they scroll past. */
+  function hook(caption) {
+    var first = String(caption || '').split('\n')[0].trim(), n = count(first), tips = [], score = 0;
+    if (!first) return { line: '', chars: 0, score: 0, tips: ['Start with a short first line that makes people stop.'] };
+    if (n <= 60) score += 30; else tips.push('Shorten the first line to about 60 characters so it is fully visible (now ' + n + ').');
+    if (/\d/.test(first)) score += 15; else tips.push('A number ("3 checks", "in 10 seconds") makes the promise clear.');
+    if (/\?\s*$|^(why|how|what|when|who|did|do|does|can|is|are|ever)\b/i.test(first) || /[?؟]/.test(first)) score += 15; else tips.push('A question pulls people in.');
+    if (/\b(you|your|yours)\b/i.test(first) || /നിങ്ങ|നീ|أنت|انت/.test(first)) score += 15; else tips.push('Speak to the viewer: "you" or "your".');
+    if (/\p{Extended_Pictographic}/u.test(first)) score += 10;
+    if (!/#/.test(first)) score += 15; else tips.push('Keep hashtags out of the first line.');
+    return { line: first, chars: n, score: Math.min(100, score), tips: tips };
+  }
+  /** Shorten to `max` characters at a word end, with an ellipsis. */
+  function shorten(s, max) { var g = graphemes(s); if (g.length <= max) return s; var cut = g.slice(0, max - 1).join(''), sp = cut.lastIndexOf(' '); return (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,.;:!-]+$/, '') + '…'; }
+  /** The same post shaped for every platform: full caption where it fits, a short title for YouTube, a trimmed post for X. */
+  function variants(o) {
+    var out = {};
+    Object.keys(PLATFORMS).forEach(function (k) {
+      var p = PLATFORMS[k], r = build(o), cap = r.caption, com = r.comment;
+      if (k === 'youtube') { var t = r.tags.slice(0, 3).join(' '); var first = clean(String(o.extractTags ? String(o.body || '').replace(TAG, '') : o.body || '')).split('\n')[0]; cap = shorten(first, p.max - (t ? t.length + 1 : 0)) + (t ? ' ' + t : ''); com = ''; }
+      else if (k === 'x') { var t2 = r.tags.slice(0, 2).join(' '), body = clean(String(o.extractTags ? String(o.body || '').replace(TAG, '') : o.body || '')).replace(/\n{2,}/g, '\n'); cap = shorten(body, p.max - (t2 ? t2.length + 2 : 0)) + (t2 ? '\n\n' + t2 : ''); com = ''; }
+      else if (p.tags && r.tags.length > p.tags && !o.tagsInComment) { cap = build(Object.assign({}, o, { tags: r.tags.slice(0, p.tags), extractTags: false, body: o.extractTags ? String(o.body || '').replace(TAG, '') : o.body })).caption; }
+      out[k] = { caption: cap, comment: com, check: check(cap, com, k) };
+    });
+    return out;
+  }
+  var TEMPLATES = {
+    tips: { name: 'Tips list', body: '3 [things] you should know before [doing X] 👇\n\n1. [First tip]\n2. [Second tip]\n3. [Third tip]\n\nSave this so you have it later!', cta: 'Follow for more [topic] tips' },
+    story: { name: 'Story', body: 'This is the story of [who] and [what happened] 📖\n\n[Two or three short lines of the story]\n\nWhat would you have done? Tell me in the comments.', cta: 'Follow for a new story every day' },
+    product: { name: 'Product or offer', body: '[Product] is here ✨\n\n✔️ [Benefit one]\n✔️ [Benefit two]\n✔️ [Price or offer]\n\nDM us "[WORD]" to order.', cta: '📍 [Place] · [Opening hours]' },
+    question: { name: 'Question to viewers', body: 'Do you [habit or opinion]? 🤔\n\n[Your take in one or two lines]\n\nComment YES or NO 👇', cta: '' }
+  };
+  return { unstyle: unstyle, keycaps: keycaps, genericTags: genericTags, hook: hook, shorten: shorten, variants: variants, TEMPLATES: TEMPLATES, PLATFORMS: PLATFORMS, BLANK: BLANK, graphemes: graphemes, count: count, hashtags: hashtags, mentions: mentions, uniqueTags: uniqueTags, parseTags: parseTags, clean: clean, build: build, check: check, fold: fold, styled: styled };
 });
